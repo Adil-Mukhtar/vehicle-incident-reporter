@@ -1,0 +1,220 @@
+<div class="space-y-6">
+  <!-- Page Header -->
+  <div class="flex justify-between items-center">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-900">Dashboard</h1>
+      <p class="mt-1 text-sm text-gray-500">Real-time fleet incident monitoring</p>
+    </div>
+    <div class="text-sm text-gray-500">
+      Last updated: <%= Time.current.strftime("%B %d, %Y %I:%M %p") %>
+    </div>
+  </div>
+
+  <!-- Statistics Cards -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+    <!-- Total Incidents -->
+    <div class="bg-white rounded-lg shadow p-6">
+      <div class="flex items-center">
+        <div class="flex-shrink-0 bg-blue-500 rounded-md p-3">
+          <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+        </div>
+        <div class="ml-5 w-0 flex-1">
+          <dl>
+            <dt class="text-sm font-medium text-gray-500 truncate">Total Incidents</dt>
+            <dd class="text-3xl font-semibold text-gray-900"><%= @total_incidents %></dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Incidents -->
+    <div class="bg-white rounded-lg shadow p-6">
+      <div class="flex items-center">
+        <div class="flex-shrink-0 bg-orange-500 rounded-md p-3">
+          <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+        </div>
+        <div class="ml-5 w-0 flex-1">
+          <dl>
+            <dt class="text-sm font-medium text-gray-500 truncate">Active Incidents</dt>
+            <dd class="text-3xl font-semibold text-gray-900"><%= @active_incidents %></dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+
+    <!-- Critical Incidents -->
+    <div class="bg-white rounded-lg shadow p-6">
+      <div class="flex items-center">
+        <div class="flex-shrink-0 bg-red-500 rounded-md p-3">
+          <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+          </svg>
+        </div>
+        <div class="ml-5 w-0 flex-1">
+          <dl>
+            <dt class="text-sm font-medium text-gray-500 truncate">Critical</dt>
+            <dd class="text-3xl font-semibold text-gray-900"><%= @critical_incidents %></dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+
+    <!-- Last 24 Hours -->
+    <div class="bg-white rounded-lg shadow p-6">
+      <div class="flex items-center">
+        <div class="flex-shrink-0 bg-green-500 rounded-md p-3">
+          <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+          </svg>
+        </div>
+        <div class="ml-5 w-0 flex-1">
+          <dl>
+            <dt class="text-sm font-medium text-gray-500 truncate">Last 24 Hours</dt>
+            <dd class="text-3xl font-semibold text-gray-900"><%= @last_24_hours_count %></dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts and Recent Incidents -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- By Severity Chart -->
+    <div class="bg-white rounded-lg shadow p-6">
+      <h2 class="text-lg font-semibold text-gray-900 mb-4">Incidents by Severity</h2>
+      <div class="space-y-3">
+        <% @incidents_by_severity.each do |severity, count| %>
+          <div>
+            <div class="flex justify-between text-sm mb-1">
+              <span class="font-medium text-gray-700 capitalize"><%= severity %></span>
+              <span class="text-gray-600"><%= count %> (<%= @total_incidents > 0 ? ((count.to_f / @total_incidents) * 100).round(1) : 0 %>%)</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2">
+              <div class="h-2 rounded-full <%= case severity.to_s
+                when 'critical' then 'bg-red-500'
+                when 'high' then 'bg-orange-500'
+                when 'medium' then 'bg-yellow-500'
+                when 'low' then 'bg-green-500'
+                end %>" style="width: <%= @total_incidents > 0 ? ((count.to_f / @total_incidents) * 100).round(1) : 0 %>%"></div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- By Status Chart -->
+    <div class="bg-white rounded-lg shadow p-6">
+      <h2 class="text-lg font-semibold text-gray-900 mb-4">Incidents by Status</h2>
+      <div class="space-y-3">
+        <% @incidents_by_status.each do |status, count| %>
+          <div>
+            <div class="flex justify-between text-sm mb-1">
+              <span class="font-medium text-gray-700 capitalize"><%= status %></span>
+              <span class="text-gray-600"><%= count %> (<%= @total_incidents > 0 ? ((count.to_f / @total_incidents) * 100).round(1) : 0 %>%)</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2">
+              <div class="h-2 rounded-full <%= case status.to_s
+                when 'reported' then 'bg-blue-500'
+                when 'acknowledged' then 'bg-purple-500'
+                when 'resolved' then 'bg-gray-500'
+                end %>" style="width: <%= @total_incidents > 0 ? ((count.to_f / @total_incidents) * 100).round(1) : 0 %>%"></div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Incidents Feed -->
+  <div class="bg-white rounded-lg shadow">
+    <div class="px-6 py-4 border-b border-gray-200">
+      <h2 class="text-lg font-semibold text-gray-900">Recent Incidents</h2>
+    </div>
+    <div class="divide-y divide-gray-200">
+      <% if @recent_incidents.any? %>
+        <% @recent_incidents.each do |incident| %>
+          <%= link_to incident_path(incident), class: "block hover:bg-gray-50 transition-colors" do %>
+            <div class="px-6 py-4">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3 flex-1">
+                  <span class="text-2xl"><%= incident_type_icon(incident.incident_type) %></span>
+                  <div class="flex-1 min-w-0">
+                    <p class="text-sm font-medium text-gray-900 truncate">
+                      <%= incident.driver.name %> - <%= incident.driver.vehicle_id %>
+                    </p>
+                    <p class="text-sm text-gray-500 truncate"><%= incident.description %></p>
+                  </div>
+                </div>
+                <div class="flex items-center space-x-3">
+                  <%= severity_badge(incident.severity) %>
+                  <%= status_badge(incident.status) %>
+                  <span class="text-xs text-gray-500 whitespace-nowrap">
+                    <%= time_ago_in_words_short(incident.created_at) %>
+                  </span>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        <% end %>
+      <% else %>
+        <div class="px-6 py-8 text-center text-gray-500">
+          No incidents reported yet.
+        </div>
+      <% end %>
+    </div>
+    <div class="px-6 py-4 border-t border-gray-200 bg-gray-50">
+      <%= link_to "View all incidents →", incidents_path, class: "text-sm font-medium text-blue-600 hover:text-blue-800" %>
+    </div>
+  </div>
+
+  <!-- Map Preview -->
+  <div class="bg-white rounded-lg shadow p-6">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="text-lg font-semibold text-gray-900">Incident Locations</h2>
+      <%= link_to "Full Map View →", map_incidents_path, class: "text-sm font-medium text-blue-600 hover:text-blue-800" %>
+    </div>
+    <div id="dashboard-map" class="h-96 rounded-lg border border-gray-300"></div>
+  </div>
+</div>
+
+<script>
+  // Initialize map
+  document.addEventListener('DOMContentLoaded', function() {
+    const map = L.map('dashboard-map').setView([37.7749, -95.4194], 4);
+    
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+    
+    // Add incident markers
+    const incidents = <%= raw @map_incidents.to_json(include: :driver) %>;
+    
+    incidents.forEach(incident => {
+      const color = incident.severity === 'critical' ? 'red' :
+                    incident.severity === 'high' ? 'orange' :
+                    incident.severity === 'medium' ? 'gold' : 'green';
+      
+      const marker = L.circleMarker([incident.location_lat, incident.location_lng], {
+        radius: 8,
+        fillColor: color,
+        color: '#fff',
+        weight: 2,
+        opacity: 1,
+        fillOpacity: 0.8
+      }).addTo(map);
+      
+      marker.bindPopup(`
+        <div class="p-2">
+          <p class="font-semibold">${incident.driver.name} (${incident.driver.vehicle_id})</p>
+          <p class="text-sm text-gray-600">${incident.incident_type}</p>
+          <p class="text-sm">${incident.description}</p>
+          <a href="/incidents/${incident.id}" class="text-blue-600 text-sm hover:underline">View details →</a>
+        </div>
+      `);
+    });
+  });
+</script>

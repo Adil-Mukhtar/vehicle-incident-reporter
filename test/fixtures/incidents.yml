@@ -1,0 +1,19 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  incident_type: MyString
+  severity: MyString
+  location_lat: 9.99
+  location_lng: 9.99
+  status: MyString
+  description: MyText
+  driver: one
+
+two:
+  incident_type: MyString
+  severity: MyString
+  location_lat: 9.99
+  location_lng: 9.99
+  status: MyString
+  description: MyText
+  driver: two
